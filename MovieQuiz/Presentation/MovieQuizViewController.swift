@@ -20,6 +20,7 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     private var questionFactory: QuestionFactoryProtocol?
     private var currentQuestion: QuizQuestion?
     
+    var statisticService: StatisticServiceProtocol?
     
     
     
@@ -31,6 +32,7 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         imageView.layer.borderWidth = 0
         imageView.layer.cornerRadius = 20
         
+        statisticService = StatisticService()
         
         questionFactory = QuestionFactory(delegate: self)
         
@@ -97,13 +99,20 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         
         if currentQuestionIndex == questionsAmount - 1 {
             // идём в состояние "Результат квиза"
+            var text = ""
             
-            //let text = "Ваш результат: \(correctAnswers) из \(questions.count)"
-            let text = correctAnswers == questionsAmount ?
-                        "Поздравляем, вы ответили на 10 из 10!" :
-                        "Вы ответили на \(correctAnswers) из 10, попробуйте ещё раз!"
+            if correctAnswers != questionsAmount {
+                
+                text = "Ваш результат: \(correctAnswers)/10\n" +
+                "Количество сыграных квизов: \(statisticService?.gamesCount ?? 0)\n" +
+                "Рекорд: \(statisticService?.bestGame.correct ?? 0)/10 (\(statisticService?.bestGame.date.dateTimeString ?? "0"))\n" +
+                "Средняя точность: \(String(format: "%.2f", statisticService?.totalAccuracy ?? 0))%"
+                
+            } else {text = "Поздравляем, вы ответили на 10 из 10!"}
+            
             
             let viewModel = QuizResultsViewModel(title: "Этот раунд окончен!", text: text, buttonText: "Сыграть ещё раз")
+            
             show(quiz: viewModel)
             
         } else {
