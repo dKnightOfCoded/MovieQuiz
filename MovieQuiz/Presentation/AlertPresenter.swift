@@ -10,9 +10,6 @@ import UIKit
 
 final class AlertPresenter {
     
-    
-    // weak var delegate: UIViewController?
-    
     func show(in vc: UIViewController, model: AlertModel) {
         
         let alert = UIAlertController(

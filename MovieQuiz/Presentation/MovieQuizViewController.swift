@@ -1,6 +1,7 @@
 import UIKit
 
 final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
+    
     // MARK: - Lifecycle
     
     
@@ -11,12 +12,12 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     @IBOutlet private weak var yesButton: UIButton!
     @IBOutlet private weak var noButton: UIButton!
     
-    private var alertPresenter = AlertPresenter()
+
     private var currentQuestionIndex = 0
     private var correctAnswers = 0
-    
-    
     private let questionsAmount: Int = 10
+    
+    private var alertPresenter = AlertPresenter()
     private var questionFactory: QuestionFactoryProtocol?
     private var currentQuestion: QuizQuestion?
     
@@ -35,13 +36,8 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         statisticService = StatisticService()
         
         questionFactory = QuestionFactory(delegate: self)
-        
         questionFactory?.requestNextQuestion()
-//        if let firstQuestion = questionFactory.requestNextQuestion() {
-//            currentQuestion = firstQuestion
-//            let viewModel = convert(model: firstQuestion)
-//            show(quiz: viewModel)
-//        }
+
         
 
     }
@@ -49,6 +45,7 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     // MARK: - QuestionFactoryDelegate
     
     func didReceiveNextQuestion(question: QuizQuestion?) {
+        
         // проверка, что вопрос не nil
         guard let question = question else {
             return
@@ -56,7 +53,7 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
 
         currentQuestion = question
         let viewModel = convert(model: question)
-        
+
         
         // так как обновлять UI можно только с главной очереди
         DispatchQueue.main.async { [weak self] in
@@ -65,8 +62,7 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         
     }
     
-    
-    
+   
     
     // MARK: - Private functions
     
@@ -88,8 +84,7 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         counterLabel.text = step.questionNumber
     }
     
-    
-    
+   
     
     private func showNextQuestionOrResults() {
         
@@ -98,44 +93,33 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         noButton.isEnabled = true
         
         if currentQuestionIndex == questionsAmount - 1 {
-            // идём в состояние "Результат квиза"
-            var text = ""
             
-            if correctAnswers != questionsAmount {
-                
-                text = "Ваш результат: \(correctAnswers)/10\n" +
+            // идём в состояние "Результат квиза"
+            
+            statisticService?.store(correct: correctAnswers, total: questionsAmount)
+
+               let text = "Ваш результат: \(correctAnswers)/10\n" +
                 "Количество сыграных квизов: \(statisticService?.gamesCount ?? 0)\n" +
                 "Рекорд: \(statisticService?.bestGame.correct ?? 0)/10 (\(statisticService?.bestGame.date.dateTimeString ?? "0"))\n" +
-                "Средняя точность: \(String(format: "%.2f", statisticService?.totalAccuracy ?? 0))%"
-                
-            } else {text = "Поздравляем, вы ответили на 10 из 10!"}
-            
+            "Средняя точность: \(String(format: "%.2f", statisticService?.totalAccuracy ?? 0))%"
+
             
             let viewModel = QuizResultsViewModel(title: "Этот раунд окончен!", text: text, buttonText: "Сыграть ещё раз")
             
             show(quiz: viewModel)
+            correctAnswers = 0
+            
             
         } else {
+            
             // идём в состояние "Вопрос показан"
+            
             currentQuestionIndex += 1
-            
             questionFactory?.requestNextQuestion()
-//            if let nextQuestion = questionFactory.requestNextQuestion() {
-//                currentQuestion = nextQuestion
-//                let viewModel = convert(model: nextQuestion)
-//
-//                show(quiz: viewModel)
-//            }
-            
-//            let nextQuestion = questions[currentQuestionIndex]
-//            let viewModel = convert(model: nextQuestion)
-//            show(quiz: viewModel)
-            
+        
             
         }
     }
-    
-     
     
     
     // приватный метод, который меняет цвет рамки
@@ -162,21 +146,13 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
         
     }
     
-    
-    
-
-    
+   
     
     // приватный метод для показа результатов раунда квиза
     func show(quiz result: QuizResultsViewModel) {
         
-        
-        
         let model = AlertModel(title: result.title, message: result.text, buttonText: result.buttonText) { [weak self] in
             guard let self = self else { return }
-            
-
-//            self.presenter.restartGame()
             
             self.currentQuestionIndex = 0
             self.questionFactory?.requestNextQuestion()
@@ -192,13 +168,11 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     
     @IBAction private func yesButtonClicked(_ sender: UIButton) {
         
-        //let currentQuestion = questions[currentQuestionIndex]
         guard let currentQuestion = currentQuestion else {
             return
         }
         
         let givenAnswer = true
-        
         showAnswerResult(isCorrect: givenAnswer == currentQuestion.correctAnswer)
         
     }
@@ -207,7 +181,6 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
     
     @IBAction private func noButtonClicked(_ sender: UIButton) {
         
-        //let currentQuestion = questions[currentQuestionIndex]
         guard let currentQuestion = currentQuestion else {
             return
         }
