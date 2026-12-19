@@ -97,12 +97,11 @@ final class StatisticService: StatisticServiceProtocol {
         
         let currentResult = GameResult(correct: count, total: amount, date: Date())
         
-        if count > bestGame.correct {
+        if count > bestGame.correct || (count == 0 && gamesCount == 1)  {
             
             bestGame = currentResult
             
         }
-        
         
     }
     
