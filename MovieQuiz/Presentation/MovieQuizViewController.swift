@@ -98,9 +98,9 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
             
             statisticService?.store(correct: correctAnswers, total: questionsAmount)
 
-               let text = "Ваш результат: \(correctAnswers)/10\n" +
+               let text = "Ваш результат: \(correctAnswers)/\(questionsAmount)\n" +
                 "Количество сыгранных квизов: \(statisticService?.gamesCount ?? 0)\n" +
-                "Рекорд: \(statisticService?.bestGame.correct ?? 0)/10 (\(statisticService?.bestGame.date.dateTimeString ?? "0"))\n" +
+            "Рекорд: \(statisticService?.bestGame.correct ?? 0)/\(statisticService?.bestGame.total ?? 0) (\(statisticService?.bestGame.date.dateTimeString ?? "0"))\n" +
             "Средняя точность: \(String(format: "%.2f", statisticService?.totalAccuracy ?? 0))%"
 
             

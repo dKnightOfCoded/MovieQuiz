@@ -50,7 +50,7 @@ final class StatisticService: StatisticServiceProtocol {
     
     
     
-    var gamesCount: Int {
+    private(set) var gamesCount: Int {
         get {
             
             storage.integer(forKey: Keys.gamesCount.rawValue)
@@ -61,7 +61,8 @@ final class StatisticService: StatisticServiceProtocol {
         }
     }
     
-    var bestGame: GameResult {
+    
+    private(set) var bestGame: GameResult {
         get {
 
             let correct = storage.integer(forKey: Keys.bestGameCorrect.rawValue)
