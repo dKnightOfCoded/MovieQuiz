@@ -97,10 +97,12 @@ final class MovieQuizViewController: UIViewController, QuestionFactoryDelegate {
             // идём в состояние "Результат квиза"
             
             statisticService?.store(correct: correctAnswers, total: questionsAmount)
-
+            
+            let bestGame = statisticService?.bestGame
+            
                let text = "Ваш результат: \(correctAnswers)/\(questionsAmount)\n" +
                 "Количество сыгранных квизов: \(statisticService?.gamesCount ?? 0)\n" +
-            "Рекорд: \(statisticService?.bestGame.correct ?? 0)/\(statisticService?.bestGame.total ?? 0) (\(statisticService?.bestGame.date.dateTimeString ?? "0"))\n" +
+            "Рекорд: \(bestGame?.correct ?? 0)/\(bestGame?.total ?? 0) (\(bestGame?.date.dateTimeString ?? "0"))\n" +
             "Средняя точность: \(String(format: "%.2f", statisticService?.totalAccuracy ?? 0))%"
 
             
